@@ -1,4 +1,5 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import LandingHome from "./pages/Landingpage/Home/LandingHome";
 import LandingAboutus from "./pages/Landingpage/Aboutus/LandingAboutus";
 import LandingServices from "./pages/Landingpage/Services/LandingServices";
@@ -8,12 +9,25 @@ import LandingCareer from "./pages/Landingpage/Careers/LandingCareer";
 import LandingContact from "./pages/Landingpage/ContactUs/LandingContact";
 import Header from "./pages/Header";
 import Footer from "./pages/Footer";
+import Login from "./pages/signin/Login";
+import Navbar from "./pages/dashboard/Navbar";
+// dashboard
+import Banner from './pages/dashboard/Banner/Banner'
 
+// Protected Route Component
+const ProtectedRoute = ({ element }) => {
+  const token = localStorage.getItem("authToken");
+  return token ? element : <Navigate to="/login" />;
+};
 
-function App() {
+// Wrapper to access `useLocation`
+function LayoutWrapper() {
+  const location = useLocation();
+  const hideLayout = ["/login", "/navbar","/content/banners"].includes(location.pathname); // 👈 Add more paths if needed
+
   return (
-    <Router>
-      <Header />
+    <>
+      {!hideLayout && <Header />}
       <Routes>
         <Route path="/" element={<LandingHome />} />
         <Route path="/about" element={<LandingAboutus />} />
@@ -22,9 +36,23 @@ function App() {
         <Route path="/blog" element={<LandingBlog />} />
         <Route path="/careers" element={<LandingCareer />} />
         <Route path="/contact" element={<LandingContact />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/navbar" element={<ProtectedRoute element={<Navbar />} />} />
+        <Route path="/content/banners" element={<ProtectedRoute element={<Banner />} />} />
+
       </Routes>
-      {/* <Footer /> */}
+      {!hideLayout && <Footer />}
+    </>
+  );
+}
+
+function App() {
+  return (
+    <Router>
+      <LayoutWrapper />
     </Router>
   );
 }
+
 export default App;
+

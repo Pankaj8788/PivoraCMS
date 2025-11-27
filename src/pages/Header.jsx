@@ -86,7 +86,8 @@ const Header = () => {
     { label: 'Pivora Gateway', path: '/gateway' },
     { label: 'Blog', path: '/blog' },
     { label: 'Careers', path: '/careers' },
-    { label: 'Contact', path: '/contact' }
+    { label: 'Contact', path: '/contact' },
+    { label: 'Login', path: '/login' }
   ];
 
   const toggleDrawer = (open) => (event) => {
@@ -197,7 +198,7 @@ const Header = () => {
                 {/* CTA Button */}
                 <Button
                   component={NavLink}
-                  to="/gateway"
+                  to="/login"
                   variant="contained"
                   disableElevation
                   sx={{
@@ -343,7 +344,7 @@ const Header = () => {
         <Box sx={{ px: 3, pb: 3 }}>
           <Button
             component={NavLink}
-            to="/gateway"
+            to="/login"
             variant="contained"
             fullWidth
             disableElevation

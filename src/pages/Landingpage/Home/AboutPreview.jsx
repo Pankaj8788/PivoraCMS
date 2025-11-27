@@ -1,4 +1,6 @@
-import React from 'react'
+
+import React, { useEffect, useState } from 'react'
+import axios from 'axios'
 import { NavLink } from 'react-router-dom'
 import {
   Box,
@@ -12,8 +14,31 @@ import {
 
 const AboutPreview = () => {
   const theme = useTheme()
+  const [homeData, setHomeData] = useState([])
+
+  useEffect(() => {
+    const fetchHomeData = async () => {
+      try {
+        const res = await axios.get('http://localhost:5000/api/home')
+        setHomeData(res.data)
+      } catch (err) {
+        console.error('Error fetching home data:', err)
+      }
+    }
+    fetchHomeData()
+  }, [])
+
+  // Extract the sections we need
+  const heroSection = homeData.find(item => item.section_key === 'hero_banner')
+  const coreServices = homeData.find(item => item.section_key === 'core_services')
+
   return (
-    <Box sx={{ py: { xs: 6, md: 10 }, background: 'linear-gradient(180deg, #f7fbff 0%, #eef6ff 100%)' }}>
+    <Box
+      sx={{
+        py: { xs: 6, md: 10 },
+        background: 'linear-gradient(180deg, #f7fbff 0%, #eef6ff 100%)'
+      }}
+    >
       <Container maxWidth="lg">
         <Paper
           elevation={6}
@@ -35,33 +60,43 @@ const AboutPreview = () => {
                   color: theme.palette.text.primary
                 }}
               >
-                We build fintech & digital infrastructure that connects businesses with the future.
+                {heroSection?.heading ||
+                  'We build fintech & digital infrastructure that connects businesses with the future.'}
               </Typography>
 
-              <Typography variant="body1" sx={{ color: 'text.secondary', mb: 3, maxWidth: 680 }}>
-                Pivora develops payment infrastructure and financial products designed for scale, security,
-                and developer-first integration. Trusted by businesses aiming to modernize payments
-                and expand globally.
-              </Typography>
-
-              <Button
-                component={NavLink}
-                to="/about"
-                variant="contained"
-                size="large"
-                sx={{
-                  textTransform: 'none',
-                  fontWeight: 700,
-                  borderRadius: 2,
-                  boxShadow: '0 8px 24px rgba(25,118,210,0.18)'
-                }}
+              <Typography
+                variant="body1"
+                sx={{ color: 'text.secondary', mb: 3, maxWidth: 680 }}
               >
-                Learn More
-              </Button>
+                {heroSection?.sub_text ||
+                  'Pivora develops payment infrastructure and financial products designed for scale, security, and developer-first integration.'}
+              </Typography>
+
+              {heroSection?.cta_text && (
+                <Button
+                  component={NavLink}
+                  to={heroSection?.cta_link || '/about'}
+                  variant="contained"
+                  size="large"
+                  sx={{
+                    textTransform: 'none',
+                    fontWeight: 700,
+                    borderRadius: 2,
+                    boxShadow: '0 8px 24px rgba(25,118,210,0.18)'
+                  }}
+                >
+                  {heroSection.cta_text}
+                </Button>
+              )}
             </Grid>
 
             <Grid item xs={12} md={4}>
-              <Box sx={{ display: 'flex', justifyContent: { xs: 'center', md: 'flex-end' } }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: { xs: 'center', md: 'flex-end' }
+                }}
+              >
                 <Box
                   sx={{
                     width: { xs: 220, md: 260 },
@@ -75,16 +110,79 @@ const AboutPreview = () => {
                     p: 2
                   }}
                 >
-                  <svg width="86" height="86" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="1" y="3" width="22" height="14" rx="2" stroke="#3b82f6" strokeWidth="1.5" />
-                    <path d="M3 21h18" stroke="#93c5fd" strokeWidth="1.5" strokeLinecap="round" />
-                    <circle cx="8" cy="10" r="1" fill="#3b82f6" />
-                    <circle cx="16" cy="10" r="1" fill="#3b82f6" />
-                  </svg>
+                  {heroSection?.image_url ? (
+                    <img
+                      src={heroSection.image_url}
+                      alt="Hero Banner"
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        borderRadius: '12px',
+                        objectFit: 'cover'
+                      }}
+                    />
+                  ) : (
+                    <svg
+                      width="86"
+                      height="86"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <rect
+                        x="1"
+                        y="3"
+                        width="22"
+                        height="14"
+                        rx="2"
+                        stroke="#3b82f6"
+                        strokeWidth="1.5"
+                      />
+                      <path
+                        d="M3 21h18"
+                        stroke="#93c5fd"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                      />
+                      <circle cx="8" cy="10" r="1" fill="#3b82f6" />
+                      <circle cx="16" cy="10" r="1" fill="#3b82f6" />
+                    </svg>
+                  )}
                 </Box>
               </Box>
             </Grid>
           </Grid>
+
+          {/* Display Core Services if available */}
+          {coreServices && coreServices.extra_content?.services && (
+            <Box sx={{ mt: 6 }}>
+              <Typography
+                variant="h5"
+                sx={{ fontWeight: 700, mb: 2, color: theme.palette.primary.main }}
+              >
+                {coreServices.heading}
+              </Typography>
+              <Grid container spacing={2}>
+                {coreServices.extra_content.services.map((service, index) => (
+                  <Grid item xs={12} sm={6} md={4} key={index}>
+                    <Paper
+                      sx={{
+                        p: 2,
+                        textAlign: 'center',
+                        borderRadius: 2,
+                        background: '#f9fbff',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.05)'
+                      }}
+                    >
+                      <Typography variant="body1" sx={{ fontWeight: 600 }}>
+                        {service}
+                      </Typography>
+                    </Paper>
+                  </Grid>
+                ))}
+              </Grid>
+            </Box>
+          )}
         </Paper>
       </Container>
     </Box>
